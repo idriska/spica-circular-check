@@ -10,6 +10,6 @@
   "license": "ISC",
   "dependencies": {},
   "engines": {
-    "node": ">=22"
+    "node": ">=20"
   }
 }

@@ -19,5 +19,5 @@ outputs:
     description: "Whether any circular dependencies were found (true/false)"
 
 runs:
-  using: "node22"
+  using: "node20"
   main: "index.js"
