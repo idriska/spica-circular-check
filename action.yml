@@ -1,0 +1,23 @@
+name: "Spica Circular Dependency Check"
+description: "GitHub Action to detect and prevent circular dependencies in Spica functions"
+author: "idriska"
+
+branding:
+  icon: "alert-circle"
+  color: "red"
+
+inputs:
+  function-dir:
+    description: "Directory containing Spica functions to analyze"
+    required: false
+    default: "./function"
+
+outputs:
+  circular-dependencies-found:
+    description: "Number of circular dependencies detected"
+  has-circular-dependencies:
+    description: "Whether any circular dependencies were found (true/false)"
+
+runs:
+  using: "node22"
+  main: "index.js"

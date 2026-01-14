@@ -1,0 +1,15 @@
+{
+  "name": "spica-circular-check",
+  "version": "1.0.0",
+  "description": "Detect circular dependencies in Spica functions",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "idriska",
+  "license": "ISC",
+  "dependencies": {},
+  "engines": {
+    "node": ">=22"
+  }
+}
