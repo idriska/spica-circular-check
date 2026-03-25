@@ -1,21 +1,21 @@
-# Spica Circular Dependency Check
+# Spica Dependency Check
 
-GitHub Action to detect and prevent circular dependencies in Spica functions.
+GitHub Action to analyze Spica function dependencies and fail CI when dependency issues are detected.
 
 ## Features
 
-- 🔍 Automatically detects circular dependencies between Spica functions
-- 🚫 Fails CI/CD pipeline if circular dependencies are found
-- 📊 Provides detailed output of dependency cycles
-- ⚙️ Configurable function directory path
-- 🚀 Easy to integrate into existing workflows
+- Detects circular dependencies between Spica functions
+- Detects unused npm dependencies in each function's package.json
+- Detects missing npm dependencies (including caller-side requirements for child require() usage)
+- Supports configurable function directory path
+- Fails pipeline with non-zero exit code when any issue is found
 
 ## Usage
 
 Add this action to your GitHub workflow:
 
 ```yaml
-name: Circular Dependency Check
+name: Spica Dependency Check
 
 on:
   push:
@@ -24,62 +24,52 @@ on:
   pull_request:
 
 jobs:
-  circular-deps:
+  dependency-check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check circular dependencies
-        uses: idriska/spica-circular-check@v1.0.1
+      - name: Run dependency analysis
+        uses: idriska/spica-circular-check@v2.0.0
         with:
-          function-dir: './function'  # optional, default ./function
+          function-dir: "./function" # optional, default ./function
 ```
 
 ## Inputs
 
 | Input | Description | Required | Default |
 |-------|-------------|----------|---------|
-| `function-dir` | Directory containing Spica functions to analyze | No | `./function` |
+| function-dir | Directory containing Spica functions to analyze | No | ./function |
 
-## Outputs
+## Behavior
 
-| Output | Description |
-|--------|-------------|
-| `circular-dependencies-found` | Number of circular dependencies detected |
-| `has-circular-dependencies` | Whether any circular dependencies were found (true/false) |
+The action runs three checks:
+
+1. Circular Dependency Check
+2. Unused Dependency Check
+3. Missing Dependency Check
+
+If at least one issue is found, the action exits with code 1 and fails the workflow.
 
 ## Example Scenarios
 
 ### Basic Usage (Default Directory)
 
 ```yaml
-- name: Check circular dependencies
-  uses: idriska/spica-circular-check@v1.0.1
+- name: Run dependency analysis
+  uses: idriska/spica-circular-check@v2.0.0
 ```
 
 ### Custom Function Directory
 
 ```yaml
-- name: Check circular dependencies
-  uses: idriska/spica-circular-check@v1.0.1
+- name: Run dependency analysis
+  uses: idriska/spica-circular-check@v2.0.0
   with:
-    function-dir: './src/functions'
+    function-dir: "./src/functions"
 ```
 
-### With Output Usage
-
-```yaml
-- name: Check circular dependencies
-  id: circular-check
-  uses: idriska/spica-circular-check@v1.0.1
-  
-- name: Display results
-  if: steps.circular-check.outputs.has-circular-dependencies == 'true'
-  run: |
-    echo "Found ${{ steps.circular-check.outputs.circular-dependencies-found }} circular dependencies"
-```
-
-### Multiple Checks for Different Directories
+### Multiple Directories
 
 ```yaml
 jobs:
@@ -87,43 +77,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
-      - name: Check main functions
-        uses: idriska/spica-circular-check@v1.0.1
+
+      - name: Check app functions
+        uses: idriska/spica-circular-check@v2.0.0
         with:
-          function-dir: './function'
-      
-      - name: Check util functions
-        uses: idriska/spica-circular-check@v1.0.1
+          function-dir: "./function"
+
+      - name: Check utility functions
+        uses: idriska/spica-circular-check@v2.0.0
         with:
-          function-dir: './utils/function'
+          function-dir: "./utils/function"
 ```
 
 ## How It Works
 
-The action analyzes your Spica function directory structure and:
+The action analyzes your Spica function directory and:
 
-1. Scans all function directories for `index.ts` files
-2. Extracts import statements that reference other functions
-3. Builds a dependency graph
-4. Detects circular dependencies using depth-first search
-5. Reports any cycles found and fails the workflow if detected
+1. Scans function folders for index.ts files
+2. Builds an internal function dependency graph
+3. Parses npm imports and require() usage
+4. Compares runtime/build-time usage with declared package.json dependencies
+5. Prints detailed findings and fails when violations exist
 
-## What is a Circular Dependency?
+## Notes
 
-A circular dependency occurs when two or more functions depend on each other, creating a cycle:
-
-```
-Function A → imports → Function B
-Function B → imports → Function C
-Function C → imports → Function A  ❌ Circular!
-```
-
-Circular dependencies can lead to:
-- Difficult to maintain code
-- Unpredictable behavior
-- Harder debugging
-- Potential runtime errors
+- This action currently reports findings through logs and exit code.
+- Design your workflow to rely on pass/fail status rather than step outputs.
 
 ## License
 
